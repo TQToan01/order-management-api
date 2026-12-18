@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+env:
+  DOTNET_VERSION: '8.0.x'
+
+jobs:
+  buid-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore dependencies
+        run: dotnet restore src/OrderManagement.Api/OrderManagement.Api.csproj
+
+      - name: Build
+        run: dotnet build src/OrderManagement.Api/OrderManagement.Api.csproj --no-restore --configuration Release
+        
+      - name: Test
+        run: dotnet test src/OrderManagement.Tests/OrderManagement.Tests.csproj --no-build --verbosity normal --configuration Release
