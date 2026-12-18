@@ -17,6 +17,8 @@ namespace OrderManagement.Infrastructure;
 public static class DependencyInjection
 {
     private const string CacheInstanceName = "order-management:";
+    private const int DatabaseMaxRetryCount = 3;
+    private static readonly TimeSpan DatabaseMaxRetryDelay = TimeSpan.FromSeconds(5);
 
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
@@ -43,7 +45,7 @@ public static class DependencyInjection
         services.AddDbContext<OrderManagementDbContext>((provider, options) =>
             options.UseNpgsql(
                 provider.GetRequiredService<IOptions<ConnectionStringsOptions>>().Value.Postgres,
-                npgsql => npgsql.EnableRetryOnFailure()));
+                npgsql => npgsql.EnableRetryOnFailure(DatabaseMaxRetryCount, DatabaseMaxRetryDelay, errorCodesToAdd: null)));
 
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IOrderRepository, OrderRepository>();
