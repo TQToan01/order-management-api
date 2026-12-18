@@ -10,6 +10,7 @@ internal sealed class CreateOrderCommandValidator : AbstractValidator<CreateOrde
         RuleFor(command => command.CustomerName).NotEmpty().MaximumLength(OrderConstraints.CustomerNameMaxLength);
 
         RuleFor(command => command.Items)
+            .Cascade(CascadeMode.Stop)
             .NotEmpty()
             .Must(items => items.Count <= OrderConstraints.MaxItemsPerOrder)
             .WithMessage($"An order cannot contain more than {OrderConstraints.MaxItemsPerOrder} items.")

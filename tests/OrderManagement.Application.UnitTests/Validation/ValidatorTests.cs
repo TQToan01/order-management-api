@@ -40,6 +40,14 @@ public sealed class ValidatorTests
     }
 
     [Fact]
+    public void CreateOrder_WithNullItems_FailsWithoutThrowing()
+    {
+        var result = new CreateOrderCommandValidator().TestValidate(new CreateOrderCommand("Alice", null!));
+
+        result.ShouldHaveValidationErrorFor(command => command.Items);
+    }
+
+    [Fact]
     public void CreateOrder_WithDuplicateProducts_Fails()
     {
         var productId = Guid.NewGuid();
