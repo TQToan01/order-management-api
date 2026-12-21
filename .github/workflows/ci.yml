@@ -20,14 +20,14 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      - name: Restore dependencies
-        run: dotnet restore src/OrderManagement.Api/OrderManagement.Api.csproj
+      - name: Restore
+        run: dotnet restore OrderManagement.sln
 
       - name: Build
-        run: dotnet build src/OrderManagement.Api/OrderManagement.Api.csproj --no-restore --configuration Release
+        run: dotnet build OrderManagement.sln --no-restore -c Release
 
-      - name: Test
-        run: dotnet test tests/OrderManagement.Domain.UnitTests/OrderManagement.Domain.UnitTests.csproj --no-build -c Release --filter "Category!=Integration" --verbosity normal
+      - name: Unit tests
+        run: dotnet test OrderManagement.sln --no-build -c Release --filter "Category!=Integration" --verbosity normal
 
   integration-test:
     runs-on: ubuntu-latest
