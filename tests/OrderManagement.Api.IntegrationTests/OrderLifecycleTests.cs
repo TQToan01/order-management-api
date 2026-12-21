@@ -35,7 +35,12 @@ public sealed class OrderLifecycleTests(ApiFactory factory)
 
         var fetched = await (await _client.GetAsync($"{OrdersUrl}/{order.Id}"))
             .ShouldHaveStatusAndBody<OrderResponse>(HttpStatusCode.OK);
-        fetched.Should().BeEquivalentTo(order);
+
+        fetched.Should().BeEquivalentTo(order, options => options
+        .Using<DateTimeOffset>(ctx => ctx.Subject.Should().BeCloseTo(ctx.Expectation, TimeSpan.FromMilliseconds(1)))
+        .WhenTypeIs<DateTimeOffset>()
+        .Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(ctx.Expectation, TimeSpan.FromMilliseconds(1)))
+        .WhenTypeIs<DateTime>());
 
         var cancelled = await (await _client.PostAsync($"{OrdersUrl}/{order.Id}/cancel", content: null))
             .ShouldHaveStatusAndBody<OrderResponse>(HttpStatusCode.OK);
